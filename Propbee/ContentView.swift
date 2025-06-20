@@ -37,7 +37,7 @@ struct ContentView: View {
                 }
                 .tag(3)
         }
-        .onChange(of: selectedTab) { _ in
+        .onChange(of: selectedTab, initial: true) { _, _ in
             // Her sekme değişiminde reload tetiklenir
             reloadTrigger = UUID()
         }
