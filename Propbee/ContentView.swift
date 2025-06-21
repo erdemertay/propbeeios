@@ -10,6 +10,20 @@ import SwiftUI
 struct ContentView: View {
     @State private var selectedTab = 0
     @State private var reloadTrigger = UUID()
+    @StateObject private var tokenManager = TokenManager()
+
+    let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+
+    func url(for base: String) -> String {
+        var components = URLComponents(string: base)!
+        components.queryItems = [
+            URLQueryItem(name: "deviceId", value: deviceId),
+            URLQueryItem(name: "platform", value: "apns"),
+            URLQueryItem(name: "token", value: tokenManager.firebaseToken)
+           
+        ]
+        return components.url!.absoluteString
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -25,13 +39,13 @@ struct ContentView: View {
                 }
                 .tag(1)
 
-            WebView(urlString: "https://test.propbee.com/Account/Orders", reloadTrigger: $reloadTrigger)
+            WebView(urlString: url(for: "https://test.propbee.com/Account/Orders"), reloadTrigger: $reloadTrigger)
                 .tabItem {
                     Label("My Properties", systemImage: "house")
                 }
                 .tag(2)
 
-            WebView(urlString: "https://test.propbee.com/Account/Settings", reloadTrigger: $reloadTrigger)
+            WebView(urlString: url(for: "https://test.propbee.com/Account/Settings"), reloadTrigger: $reloadTrigger)
                 .tabItem {
                     Label("My Account", systemImage: "person.circle")
                 }
