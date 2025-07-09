@@ -45,7 +45,7 @@ struct ContentView: View {
                 }
                 .tag(2)
 
-            WebView(urlString: url(for: "https://test.propbee.com/Account/Settings"), reloadTrigger: $reloadTrigger)
+            WebView(urlString: url(for: "https://test.propbee.com/Account/MyAccountMobile"), reloadTrigger: $reloadTrigger)
                 .tabItem {
                     Label("My Account", systemImage: "person.circle")
                 }

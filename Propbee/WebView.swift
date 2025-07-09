@@ -51,6 +51,7 @@ struct WebView: UIViewRepresentable {
         }
         task.resume()
     }
+    
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
     }
