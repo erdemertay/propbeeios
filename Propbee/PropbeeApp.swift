@@ -59,6 +59,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         // Messaging.messaging().apnsToken = deviceToken
     }
     
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        
+        let userInfo = notification.request.content.userInfo
+        print("Foreground Notification data: \(userInfo)")
+        
+        completionHandler([.banner, .sound, .badge]) // Bildirimi göster
+    }
+    
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) {
         // If you are receiving a notification message while your app is in the background,
         // this callback will not be fired till the user taps on the notification launching the application.
@@ -69,12 +79,38 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
 
         // Print message ID.
         if let messageID = userInfo[gcmMessageIDKey] {
-          print("Message ID: \(messageID)")
+            print("Message ID: \(messageID)")
         }
-
+        
         // Print full message.
         print(userInfo)
-      }
+        
+        NotificationCenter.default.post(
+          name: Notification.Name("NotificationData"),
+          object: nil,
+          userInfo: userInfo
+        )
+    }
+    
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+
+        let userInfo = response.notification.request.content.userInfo
+
+//        if let listingId = userInfo["listingId"] as? String {
+//            print("ListingId ID from data: \(listingId)")
+//        }
+        
+        NotificationCenter.default.post(
+          name: Notification.Name("NotificationData"),
+          object: nil,
+          userInfo: userInfo
+        )
+        
+        
+        completionHandler()
+    }
     
     
 }
