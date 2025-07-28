@@ -10,5 +10,19 @@
             </PersistentString>
          </PersistentStrings>
       </ContextState>
+      <ContextState
+         contextName = "WebView.Coordinator.webView(_:decidePolicyFor:decisionHandler:):WebView.swift">
+         <PersistentStrings>
+            <PersistentString
+               value = "navigationAction.request.url">
+            </PersistentString>
+            <PersistentString
+               value = "navigationAction.request">
+            </PersistentString>
+            <PersistentString
+               value = "navigationAction.request.allHTTPHeaderFields?[&quot;Content-Disposition&quot;]">
+            </PersistentString>
+         </PersistentStrings>
+      </ContextState>
    </ContextStates>
 </VariablesViewState>
