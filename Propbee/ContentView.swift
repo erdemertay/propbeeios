@@ -8,12 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    let domain = "https://www.propbee.com/"
+    let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
     @State private var selectedTab = 0
     @State private var reloadTrigger = UUID()
     @StateObject private var tokenManager = TokenManager()
-    @State private var customUrl = "https://test.propbee.com/Listing"
+    @State private var customUrl = "https://www.propbee.com/Listing"
     @State private var isCustomListing = false
-    let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+   
     
     func url(for base: String) -> String {
         var components = URLComponents(string: base)!
@@ -51,28 +54,29 @@ struct ContentView: View {
                     }
                     .tag(0)
                 
-                WebView(urlString: "https://test.propbee.com/HowItWorks", reloadTrigger: $reloadTrigger)
+                WebView(urlString: domain + "/HowItWorks", reloadTrigger: $reloadTrigger)
                     .tabItem {
                         Label("How It Works", systemImage: "book")
                     }
                     .tag(1)
                 
-                WebView(urlString: url(for: "https://test.propbee.com/Account/Orders"), reloadTrigger: $reloadTrigger)
+                WebView(urlString: url(for: domain + "/Account/Orders"), reloadTrigger: $reloadTrigger)
                     .tabItem {
                         Label("My Properties", systemImage: "house")
                     }
                     .tag(2)
                 
-                WebView(urlString: url(for: "https://test.propbee.com/Account/MyAccountMobile"), reloadTrigger: $reloadTrigger)
+                WebView(urlString: url(for: domain + "/Account/MyAccountMobile"), reloadTrigger: $reloadTrigger)
                     .tabItem {
                         Label("My Account", systemImage: "person.circle")
                     }
                     .tag(3)
             }
+            
             .onChange(of: selectedTab, initial: true) { _, newValue in
                 if newValue == 0 && isCustomListing {
                     
-                    customUrl = "https://test.propbee.com/Listing"
+                    customUrl = domain + "/Listing"
                     isCustomListing = false
                     reloadTrigger = UUID()
                 } else {
@@ -83,7 +87,7 @@ struct ContentView: View {
                 if let userInfo = notification.userInfo,
                    let listingId = userInfo["listingId"] as? String {
                     
-                    let newUrl = "https://test.propbee.com/home-details/mobileapp/pbid_\(listingId)"
+                    let newUrl = domain + "/home-details/mobileapp/pbid_\(listingId)"
                     
                     customUrl = newUrl
                     isCustomListing = true
