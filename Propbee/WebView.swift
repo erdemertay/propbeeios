@@ -33,6 +33,21 @@ struct WebView: UIViewRepresentable {
                 
                 DispatchQueue.main.async {
                     let activityVC = UIActivityViewController(activityItems: [tempURL], applicationActivities: nil)
+                    // iPad için popover presentation controller ayarları
+                    if UIDevice.current.userInterfaceIdiom == .pad {
+                        if let popover = activityVC.popoverPresentationController {
+                            popover.sourceView = UIApplication.shared.connectedScenes
+                                .compactMap { $0 as? UIWindowScene }
+                                .first?.windows.first?.rootViewController?.view
+                            popover.sourceRect = CGRect(
+                                x: UIScreen.main.bounds.width / 2,
+                                y: UIScreen.main.bounds.height / 2,
+                                width: 1,
+                                height: 1
+                            )
+                            popover.permittedArrowDirections = []
+                        }
+                    }
                     if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                        let rootVC = scene.windows.first?.rootViewController {
                         rootVC.present(activityVC, animated: true)
@@ -97,6 +112,21 @@ struct WebView: UIViewRepresentable {
                 // Paylaşım
                 DispatchQueue.main.async {
                     let activityVC = UIActivityViewController(activityItems: [destinationURL], applicationActivities: nil)
+                    // iPad için popover presentation controller ayarları
+                    if UIDevice.current.userInterfaceIdiom == .pad {
+                        if let popover = activityVC.popoverPresentationController {
+                            popover.sourceView = UIApplication.shared.connectedScenes
+                                .compactMap { $0 as? UIWindowScene }
+                                .first?.windows.first?.rootViewController?.view
+                            popover.sourceRect = CGRect(
+                                x: UIScreen.main.bounds.width / 2,
+                                y: UIScreen.main.bounds.height / 2,
+                                width: 1,
+                                height: 1
+                            )
+                            popover.permittedArrowDirections = []
+                        }
+                    }
                     if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                        let rootVC = scene.windows.first?.rootViewController {
                         rootVC.present(activityVC, animated: true)
@@ -131,6 +161,20 @@ struct WebView: UIViewRepresentable {
             guard let tempURL = tempURL else { return }
             DispatchQueue.main.async {
                 let activityVC = UIActivityViewController(activityItems: [tempURL], applicationActivities: nil)
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    if let popover = activityVC.popoverPresentationController {
+                        popover.sourceView = UIApplication.shared.connectedScenes
+                            .compactMap { $0 as? UIWindowScene }
+                            .first?.windows.first?.rootViewController?.view
+                        popover.sourceRect = CGRect(
+                            x: UIScreen.main.bounds.width / 2,
+                            y: UIScreen.main.bounds.height / 2,
+                            width: 1,
+                            height: 1
+                        )
+                        popover.permittedArrowDirections = []
+                    }
+                }
                 if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                    let rootVC = scene.windows.first?.rootViewController {
                     rootVC.present(activityVC, animated: true)
