@@ -14,13 +14,24 @@
          contextName = "WebView.Coordinator.webView(_:decidePolicyFor:decisionHandler:):WebView.swift">
          <PersistentStrings>
             <PersistentString
-               value = "navigationAction.request.url">
+               value = "navigationAction.request.allHTTPHeaderFields?[&quot;Content-Disposition&quot;]">
             </PersistentString>
             <PersistentString
                value = "navigationAction.request">
             </PersistentString>
             <PersistentString
-               value = "navigationAction.request.allHTTPHeaderFields?[&quot;Content-Disposition&quot;]">
+               value = "navigationAction.request.url">
+            </PersistentString>
+         </PersistentStrings>
+      </ContextState>
+      <ContextState
+         contextName = "closure #1 in WebView.Coordinator.webView(_:didStartProvisionalNavigation:):WebView.swift">
+         <PersistentStrings>
+            <PersistentString
+               value = "self?.parent.canGoBack">
+            </PersistentString>
+            <PersistentString
+               value = " webView.url">
             </PersistentString>
          </PersistentStrings>
       </ContextState>

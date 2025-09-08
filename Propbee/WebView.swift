@@ -11,6 +11,15 @@ import WebKit
 struct WebView: UIViewRepresentable {
     let urlString: String
     @Binding var reloadTrigger: UUID
+    @Binding var backTrigger: UUID
+    @Binding var canGoBack: Bool
+    // Root pages where back should NOT navigate
+    private let protectedRoots: Set<String> = [
+        "https://www.propbee.com/Listing",
+        "https://www.propbee.com/HowItWorks",
+        "https://www.propbee.com/Account/Orders",
+        "https://www.propbee.com/Account/MyAccountMobile"
+    ]
     
     class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         
@@ -84,6 +93,26 @@ struct WebView: UIViewRepresentable {
             decisionHandler(.allow)
         }
         
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            DispatchQueue.main.async { [weak self] in
+                if let url = webView.url {
+                    self?.parent.canGoBack = webView.canGoBack && !(self?.parent.isProtected(url: url) ?? false)
+                } else {
+                    self?.parent.canGoBack = false
+                }
+            }
+        }
+        
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            DispatchQueue.main.async { [weak self] in
+                if let url = webView.url {
+                    self?.parent.canGoBack = webView.canGoBack && !(self?.parent.isProtected(url: url) ?? false)
+                } else {
+                    self?.parent.canGoBack = false
+                }
+            }
+        }
+        
         func downloadFileRespectingContentDisposition(from url: URL) {
             let task = URLSession.shared.downloadTask(with: url) { tempURL, response, error in
                 guard let tempURL = tempURL, let httpResponse = response as? HTTPURLResponse else {
@@ -146,6 +175,10 @@ struct WebView: UIViewRepresentable {
             return nil
         }
         
+        weak var webView: WKWebView?
+        var lastBackTrigger: UUID?
+        var lastReloadTrigger: UUID?
+        var lastLoadedURLString: String?
         var parent: WebView
         
         init(parent: WebView) {
@@ -199,14 +232,57 @@ struct WebView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.customUserAgent = "PropBeeMobileApp"
+        context.coordinator.webView = webView
         return webView
     }
     
     func updateUIView(_ webView: WKWebView, context: Context) {
-        if let url = URL(string: urlString) {
-            let request = URLRequest(url: url)
-            webView.load(request)
+        // Handle back navigation trigger
+        if context.coordinator.lastBackTrigger != backTrigger {
+            context.coordinator.lastBackTrigger = backTrigger
+            if webView.canGoBack {
+                // Only go back if current URL is NOT one of the protected roots
+                if let currentURL = webView.url, !isProtected(url: currentURL) {
+                    webView.goBack()
+                }
+            }
+        }
+        
+        // Load only when urlString or reloadTrigger changes
+        let shouldReloadByURL = context.coordinator.lastLoadedURLString != urlString
+        let shouldReloadByTrigger = context.coordinator.lastReloadTrigger != reloadTrigger
+        if shouldReloadByURL || shouldReloadByTrigger {
+            if let url = URL(string: urlString) {
+                let request = URLRequest(url: url)
+                webView.load(request)
+                context.coordinator.lastLoadedURLString = urlString
+                context.coordinator.lastReloadTrigger = reloadTrigger
+            }
+        }
+        // Update canGoBack state
+        DispatchQueue.main.async {
+            if let url = webView.url {
+                self.canGoBack = webView.canGoBack && !self.isProtected(url: url)
+            } else {
+                self.canGoBack = false
+            }
         }
     }
     
+    // Normalize URL by removing query/fragment and trailing slash for comparison
+    private func normalizedAbsolute(_ url: URL) -> String? {
+        var comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        comps?.query = nil
+        comps?.fragment = nil
+        guard let base = comps?.url?.absoluteString else { return nil }
+        if base.hasSuffix("/") {
+            return String(base.dropLast())
+        }
+        return base
+    }
+    
+    private func isProtected(url: URL) -> Bool {
+        guard let norm = normalizedAbsolute(url) else { return false }
+        return protectedRoots.contains(norm)
+    }
 }
