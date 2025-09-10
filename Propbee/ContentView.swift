@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAnalytics
 
 struct ContentView: View {
     
@@ -109,6 +110,20 @@ struct ContentView: View {
                 } else {
                     reloadTrigger = UUID()
                 }
+                // Log tab change as screen_view
+                let screen = screenName(for: newValue)
+                Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                    AnalyticsParameterScreenName: screen,
+                    AnalyticsParameterScreenClass: "ContentView"
+                ])
+            }
+            .onAppear {
+                // Initial screen_view
+                let screen = screenName(for: selectedTab)
+                Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                    AnalyticsParameterScreenName: screen,
+                    AnalyticsParameterScreenClass: "ContentView"
+                ])
             }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("NotificationData"))) { notification in
                 if let userInfo = notification.userInfo,
@@ -120,13 +135,35 @@ struct ContentView: View {
                     isCustomListing = true
                     selectedTab = 0
                     reloadTrigger = UUID()
+                    // Log deep link screen
+                    Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                        AnalyticsParameterScreenName: "ListingDetail",
+                        AnalyticsParameterScreenClass: "ContentView",
+                        "listing_id": listingId
+                    ])
                 }
                 if let userInfo = notification.userInfo,
                    let _ = userInfo["myproperties"] as? String {
                     selectedTab = 2
                     reloadTrigger = UUID()
+                    Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                        AnalyticsParameterScreenName: "MyProperties",
+                        AnalyticsParameterScreenClass: "ContentView"
+                    ])
                 }
             }
+        }
+    }
+}
+
+private extension ContentView {
+    func screenName(for tab: Int) -> String {
+        switch tab {
+        case 0: return isCustomListing ? "ListingCustom" : "Listing"
+        case 1: return "HowItWorks"
+        case 2: return "MyProperties"
+        case 3: return "MyAccount"
+        default: return "Unknown"
         }
     }
 }

@@ -10,6 +10,7 @@ import UIKit
 import UserNotifications
 import FirebaseCore
 import FirebaseMessaging
+import FirebaseAnalytics
 
 class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
   
@@ -20,6 +21,34 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
     FirebaseApp.configure()
     Messaging.messaging().delegate = self
+    // Enable Analytics collection (on by default, but explicit for clarity)
+    Analytics.setAnalyticsCollectionEnabled(true)
+    // Set device-related user properties and log a one-time device info event
+    let info = DeviceInfo.current()
+    Analytics.setUserID(info.deviceId)
+    Analytics.setUserProperty(info.model, forName: "device_model")
+    Analytics.setUserProperty(info.systemName, forName: "os_name")
+    Analytics.setUserProperty(info.systemVersion, forName: "os_version")
+    Analytics.setUserProperty(info.appVersion, forName: "app_version")
+    Analytics.setUserProperty(info.appBuild, forName: "app_build")
+    Analytics.setUserProperty(info.locale, forName: "locale")
+    Analytics.setUserProperty(info.languageCode, forName: "language")
+    Analytics.setUserProperty(info.regionCode, forName: "region")
+    Analytics.setUserProperty(info.deviceType, forName: "device_type")
+    Analytics.setUserProperty(info.isSimulator ? "1" : "0", forName: "is_simulator")
+    Analytics.logEvent("app_device_info", parameters: [
+        "device_id": info.deviceId,
+        "device_model": info.model,
+        "os_name": info.systemName,
+        "os_version": info.systemVersion,
+        "app_version": info.appVersion,
+        "app_build": info.appBuild,
+        "locale": info.locale,
+        "language": info.languageCode,
+        "region": info.regionCode,
+        "device_type": info.deviceType,
+        "is_simulator": info.isSimulator ? 1 : 0
+    ])
         
     UNUserNotificationCenter.current().delegate = self
 

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import WebKit
+import FirebaseAnalytics
 
 struct WebView: UIViewRepresentable {
     let urlString: String
@@ -107,6 +108,12 @@ struct WebView: UIViewRepresentable {
             DispatchQueue.main.async { [weak self] in
                 if let url = webView.url {
                     self?.parent.canGoBack = webView.canGoBack && !(self?.parent.isProtected(url: url) ?? false)
+                    // Log a screen view for the loaded URL
+                    let screenName = url.absoluteString
+                    Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                        AnalyticsParameterScreenName: screenName,
+                        AnalyticsParameterScreenClass: "WebView"
+                    ])
                 } else {
                     self?.parent.canGoBack = false
                 }
