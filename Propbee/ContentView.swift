@@ -88,17 +88,24 @@ struct ContentView: View {
                     }
                     .tag(1)
                 
+                
+                WebView(urlString: domain + "/Rebate", reloadTrigger: $reloadTrigger, backTrigger: $backTrigger, canGoBack: $webCanGoBack)
+                    .tabItem {
+                        Label("Rebate", systemImage: "dollarsign.circle.fill")
+                    }
+                    .tag(2)
+                
                 WebView(urlString: url(for: domain + "/Account/Orders"), reloadTrigger: $reloadTrigger, backTrigger: $backTrigger, canGoBack: $webCanGoBack)
                     .tabItem {
                         Label("My Properties", systemImage: "house")
                     }
-                    .tag(2)
+                    .tag(3)
                 
                 WebView(urlString: url(for: domain + "/Account/MyAccountMobile"), reloadTrigger: $reloadTrigger, backTrigger: $backTrigger, canGoBack: $webCanGoBack)
                     .tabItem {
                         Label("My Account", systemImage: "person.circle")
                     }
-                    .tag(3)
+                    .tag(4)
             }
             
             .onChange(of: selectedTab, initial: true) { _, newValue in

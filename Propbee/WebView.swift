@@ -18,6 +18,7 @@ struct WebView: UIViewRepresentable {
     private let protectedRoots: Set<String> = [
         "https://www.propbee.com/Listing",
         "https://www.propbee.com/HowItWorks",
+        "https://www.propbee.com/Rebate",
         "https://www.propbee.com/Account/Orders",
         "https://www.propbee.com/Account/MyAccountMobile"
     ]
